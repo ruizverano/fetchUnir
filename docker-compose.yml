@@ -1,0 +1,35 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+    container_name: fintech-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+    container_name: fintech-backend
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      SQLITE_DB_PATH: /usr/src/app/data/fintech.db
+    volumes:
+      - sqlite-data:/usr/src/app/data
+    depends_on:
+      - db
+
+  db:
+    image: alpine:3.20
+    container_name: fintech-db
+    command: sh -c "mkdir -p /data && touch /data/fintech.db && tail -f /dev/null"
+    volumes:
+      - sqlite-data:/data
+    environment:
+      SQLITE_DB_PATH: /data/fintech.db
+
+volumes:
+  sqlite-data:
